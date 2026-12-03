@@ -1,0 +1,5 @@
+unit,task,precision,recall,f1,pred,TRUE,tp,fp,tn,correct
+label,detection,1,0.98,0.9899,245,250,245,0,10,245
+label,fix,1,0.98,0.9899,245,250,245,0,10,245
+event,detection,1,0.97502,0.98735,5855,6005,5855,0,50519,5855
+event,fix,1,0.97502,0.98735,5855,6005,5855,0,50519,5855

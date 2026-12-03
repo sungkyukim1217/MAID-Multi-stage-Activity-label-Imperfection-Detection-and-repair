@@ -1,0 +1,17 @@
+order,seq,stage,scope,unit,task,precision,recall,f1,pred,true,tp,fp,tn,correct
+PD,1,POLLUTED,stage,event,detection,1.0,1.0,1.0,1210,1210,1210,0,52762,1210
+PD,1,POLLUTED,stage,event,fix,1.0,1.0,1.0,1210,1210,1210,0,52762,1210
+PD,1,POLLUTED,stage,label,detection,1.0,1.0,1.0,810,810,810,0,279,810
+PD,1,POLLUTED,stage,label,fix,1.0,1.0,1.0,810,810,810,0,279,810
+PD,1,POLLUTED,cumulative,event,detection,1.0,0.25404,0.40516,1210,4763,1210,0,49209,1210
+PD,1,POLLUTED,cumulative,event,fix,1.0,0.25404,0.40516,1210,4763,1210,0,49209,1210
+PD,1,POLLUTED,cumulative,label,detection,1.0,0.7507,0.8576,810,1079,810,0,10,810
+PD,1,POLLUTED,cumulative,label,fix,1.0,0.7507,0.8576,810,1079,810,0,10,810
+PD,2,DISTORTED,stage,event,detection,1.0,0.99128,0.99562,1250,1261,1250,0,52711,1250
+PD,2,DISTORTED,stage,event,fix,1.0,0.99128,0.99562,1250,1261,1250,0,52711,1250
+PD,2,DISTORTED,stage,label,detection,1.0,0.98729,0.9936,233,236,233,0,853,233
+PD,2,DISTORTED,stage,label,fix,1.0,0.98729,0.9936,233,236,233,0,853,233
+PD,2,DISTORTED,cumulative,event,detection,1.0,0.51648,0.68116,2460,4763,2460,0,49209,2460
+PD,2,DISTORTED,cumulative,event,fix,1.0,0.51648,0.68116,2460,4763,2460,0,49209,2460
+PD,2,DISTORTED,cumulative,label,detection,1.0,0.96664,0.98303,1043,1079,1043,0,10,1043
+PD,2,DISTORTED,cumulative,label,fix,1.0,0.96664,0.98303,1043,1079,1043,0,10,1043
