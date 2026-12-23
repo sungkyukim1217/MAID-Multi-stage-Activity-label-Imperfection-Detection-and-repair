@@ -25,7 +25,7 @@ Each log folder contains five injected versions of the same log:
 | `*_homonymous_mixed.csv` | Homonymous |
 | `*_multiple_pattern.csv` | All four patterns |
 
-Every event keeps the ground truth needed for evaluation. `bpic11` and `bpic15` are derived from the public BPI Challenge 2011 and 2015 logs (4TU.ResearchData); `credit` and `pub` are the artificial logs ART-LOGS-1 and ART-LOGS-2.
+Every event keeps the ground truth needed for evaluation. `bpic11` and `bpic15` are derived from the public BPI Challenge 2011 and 2015 logs (4TU.ResearchData); `credit` and `pub` are the artificial logs.
 
 ## Setup
 
