@@ -91,17 +91,14 @@ def llm_gen(
         try:
             current_seed = int(random.randint(0, 1000000))
             
-            # [수정 포인트] prompt 내부의 content에 혹시 모를 제어 문자가 있다면 정화
-            # 가끔씩 발생하는 BadRequest 400 에러의 핵심 방어 로직입니다.
             safe_prompt = []
             for m in prompt:
-                # 불필요한 제어 문자 제거 (\x00-\x1f 범위 등)
                 clean_content = "".join(ch for ch in m['content'] if ord(ch) >= 32 or ch in "\n\r\t")
                 safe_prompt.append({"role": m['role'], "content": clean_content})
 
             response = model_instance.chat.completions.create(
                 model=model_version,
-                messages=safe_prompt, # 정화된 프롬프트 사용
+                messages=safe_prompt, 
                 temperature=0.0,
                 seed=current_seed,
                 response_format={"type": "json_object"},
@@ -115,7 +112,6 @@ def llm_gen(
 
         except Exception as e:
             attempt += 1
-            # "We could not parse the JSON body" 문구가 포함된 경우 재시도 로직 진입
             error_msg = str(e)
             if "JSON body" in error_msg or "400" in error_msg or "rate_limit" in error_msg.lower():
                 print(f"!!! [Attempt {attempt}/{retries}] Payload Parsing Error or Timeout: {error_msg[:100]}...")
@@ -130,7 +126,6 @@ def llm_gen(
 
 
 def parse_label(label_str):
-    """'SYNONYMOUS(Bring drinks)' → ('SYNONYMOUS', 'Bring drinks'); NaN → (None, None)"""
     if pd.isna(label_str):
         return None, None
     m = re.match(r'([A-Z]+)\((.*)\)', str(label_str))
@@ -148,8 +143,6 @@ def _prf(tp, fp, fn):
 
 def run_evaluation(df, code_pattern, file_name, iteration, save_path):
     eval_df = df.copy()
-
-    # ── label에서 (패턴, 원형 정답) 파싱 ──
     parsed = eval_df['label'].apply(parse_label)
     eval_df['_true_pattern'] = parsed.apply(lambda x: x[0])
     eval_df['_true_activity'] = parsed.apply(lambda x: x[1])
@@ -162,9 +155,6 @@ def run_evaluation(df, code_pattern, file_name, iteration, save_path):
     has_restored = restored.notna()
     pat_match = true_pat == code_pattern
 
-    # ============================================================
-    # ACCUMULATED — 패턴명 열을 업데이트하며 누적 평가
-    # ============================================================
     if code_pattern not in eval_df.columns:
         eval_df[code_pattern] = np.nan
     eval_df.loc[has_restored, code_pattern] = eval_df.loc[has_restored, 'restored_activity']
@@ -184,15 +174,12 @@ def run_evaluation(df, code_pattern, file_name, iteration, save_path):
     af_fn = int((has_true & (acc_col != true_act)).sum())
     af_p, af_r, af_f = _prf(af_tp, af_fp, af_fn)
 
-    # fix(패턴+activity)
+    # fix(pattern+activity)
     apf_tp = int((acc_has & (acc_col == true_act) & pat_match).sum())
     apf_fp = int((acc_has & ~((acc_col == true_act) & pat_match)).sum())
     apf_fn = int((pat_match & (acc_col != true_act)).sum())
     apf_p, apf_r, apf_f = _prf(apf_tp, apf_fp, apf_fn)
 
-    # ============================================================
-    # 출력
-    # ============================================================
     print(f"\n===== EVAL [{code_pattern}] iter {iteration} =====")
     print(f"  detection      P/R/F1: {ad_p:.4f}/{ad_r:.4f}/{ad_f:.4f}  (TP/FP/FN={ad_tp}/{ad_fp}/{ad_fn})")
     print(f"  fix(activity)  P/R/F1: {af_p:.4f}/{af_r:.4f}/{af_f:.4f}  (TP/FP/FN={af_tp}/{af_fp}/{af_fn})")
@@ -229,11 +216,10 @@ def run_evaluation(df, code_pattern, file_name, iteration, save_path):
             print(f">>> No wrong rows -> skipped ({save_path})")
 
     
-    # ── activity 업데이트 ──
+    # ── activity update ──
     mask = eval_df['restored_activity'].notna()
     eval_df.loc[mask, 'activity'] = eval_df.loc[mask, 'restored_activity']
 
-    # ── 임시 열 삭제 ──
     drop_cols = ['_true_pattern', '_true_activity']
     if 'restored_activity' in eval_df.columns:
         drop_cols.append('restored_activity')
@@ -252,7 +238,6 @@ def flatten_results(results):
     return row
 
 def save_results(all_rows, path='evaluation_results.csv'):
-    """평탄화된 결과 행들(list of dict)을 CSV로 저장."""
     df = pd.DataFrame(all_rows)
     df.to_csv(path, index=False, encoding='utf-8-sig')
     print(f">>> Saved {len(df)} rows to {path}")
@@ -261,7 +246,6 @@ def save_results(all_rows, path='evaluation_results.csv'):
 
 
 def save_errors(df, pattern, save_path):
-    """이번 iteration의 누적 기준 틀린 행(FN+FP) 전체를 CSV로 저장. 틀린 게 없으면 저장 안 함."""
     def parse_label(label):
         if pd.isna(label):
             return None, None
@@ -281,7 +265,6 @@ def save_errors(df, pattern, save_path):
 
     err = tmp[fn_mask | fp_mask].copy()
 
-    # 틀린 게 없으면 저장하지 않고 넘어감
     if err.empty:
         print(f">>> No wrong rows -> skipped saving ({save_path})")
         return False
